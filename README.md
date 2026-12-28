@@ -1,6 +1,6 @@
 # ARTEX Arsenal Kit
 
-**The complete upgrade kit for [ARTEX](https://github.com/BaaRai/ARTEX): battle-tested skills, custom tools, MCP presets, C2 adapters, hardening rules, decoy/honeypot detection, stealth/fingerprint removal and a cross-platform installer for Windows, macOS and Linux.**
+**The complete upgrade kit for [ARTEX](https://github.com/BaaRai/ARTEX), bundled with the platform: 53 authorized-pentest skills, 33 custom recon/exploitation tools, MCP presets, C2 adapters, a redirector/tunnel, detection content (Sigma/Suricata/MISP/ATT&CK), hardening rules, stealth/fingerprint removal and a cross-platform installer for Windows, macOS and Linux.**
 
 ![ARTEX platform](assets/artex-platform.png)
 
