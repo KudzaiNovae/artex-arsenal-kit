@@ -27,7 +27,7 @@ class KitValidationTests(unittest.TestCase):
         self.assertEqual(len(m["custom_tools"]), 33)
         self.assertEqual(len(m["mcps"]), 10)
         self.assertEqual(len(m["intercept_rules"]), 6)
-        self.assertEqual(len(m["env_profiles"]), 4)
+        self.assertEqual(len(m["env_profiles"]), 5)
 
     def test_no_paid_only_presets(self):
         # Paid/commercial-only MCP presets were dropped in favour of free tools.

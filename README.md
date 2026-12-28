@@ -18,7 +18,7 @@ ARTEX is already a strong autonomous offensive-security platform, but a fresh ch
 - **33 custom tools** — safe Python wrappers around bundled CLI tools plus pure-stdlib HTTP, TLS, JWT, GraphQL, CORS, CVE lookup, tech fingerprint, takeover/AXFR checks, SSTI/XSS/redirect probes, secret scan, S3 exposure check, payload encoding, hash identification and an ArtexPot-style decoy/honeypot detector — all with realistic browser User-Agents and conservative defaults.
 - **10 MCP presets + examples** — neurosploit, rea, IDA Pro, Ghidra, radare2, Binary Ninja, Frida, Burp, Metasploit, C2 adapters and redirector/redirector-relay, plus runner profile and HTTP MCP templates.
 - **6 idempotent hardening rules** — approval/deny tripwires for third-party code, package installation, remote shell piping, ARTEX key/DSN access and ArtexPot-style decoy/honeypot artifact execution.
-- **4 environment profiles** — `balanced`, `stealth`, `lab` and `opsec`, with a fingerprint audit and a `strip-fingerprints` setup command.
+- **5 environment profiles** — `balanced`, `stealth`, `lab`, `opsec` and `autonomous` (live unattended end-to-end engagement, gates kept on), with a fingerprint audit and a `strip-fingerprints` setup command.
 - **C2 adapters** — SliverC2, AdaptixC2, Cobalt Strike and generic HTTP bridges with CLI + MCP server, audit logging and cleanup ledger.
 - **Decoy/honeypot detection** — ArtexPot indicators, generic honeypot/canary patterns, `decoy_detect` tool, skill and OPSEC profile.
 - **Redirector / tunnel** — direct MCP+HTTP execution hop in front of the target or C2-style reverse long-poll tunnel via relay, with server-side output filtering to cut latency and tokens.
@@ -198,7 +198,7 @@ platform's published port); override with `ARTEX_URL`.
 | `doctor` | Validate the kit and check ARTEX checkout, API reachability, token and config audit |
 | `status` | Show kit version, installed skills, env profile and state |
 | `audit` | Audit `.env` and `config.json` for fingerprint and hardening gaps |
-| `apply-env --profile balanced\|stealth\|lab` | Patch only the `.env` managed block |
+| `apply-env --profile balanced\|stealth\|lab\|autonomous` | Patch only the `.env` managed block |
 | `sync-tools` | Create/update the 33 custom tools via API |
 | `sync-mcp [--force]` | Create/update MCP presets via API |
 | `sync-rules` | Create/update `[arsenal]` intercept rules via API |
