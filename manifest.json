@@ -3,7 +3,9 @@
   "version": "1.2.0",
   "description": "Complete upgrade kit for ARTEX: offensive skills, custom tools, MCP presets, C2 adapters, redirector/tunnel, hardening rules, decoy/honeypot detection, stealth/fingerprint removal and a cross-platform installer for Windows, macOS and Linux.",
   "artex_upstream": "https://github.com/BaaRai/ARTEX",
-  "license": "MIT",
+  "bundled_artex": "./artex",
+  "license": "AGPL-3.0-or-later",
+  "license_note": "Combined distribution is governed by AGPL-3.0 because ./artex is AGPL-3.0. Kit-original files remain available under MIT (see LICENSE-ARSENAL-KIT-MIT.txt).",
   "skills": [
     "ad-acl-delegation-abuse",
     "ad-adcs-escalation",
