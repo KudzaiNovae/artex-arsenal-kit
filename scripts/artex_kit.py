@@ -65,7 +65,7 @@ def iter_text_files(base):
     for p in sorted(base.rglob("*")):
         if not p.is_file():
             continue
-        if any(part in (".git", "__pycache__", "node_modules", ".next", "artex") for part in p.parts):
+        if any(part in (".git", "__pycache__", "node_modules", ".next", "artex", "contrib") for part in p.parts):
             continue
         if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf", ".zip", ".gz", ".sqlite", ".bin"):
             continue
