@@ -23,7 +23,7 @@ class KitValidationTests(unittest.TestCase):
 
     def test_manifest_counts(self):
         m = kit.load_manifest()
-        self.assertEqual(len(m["skills"]), 29)
+        self.assertEqual(len(m["skills"]), 51)
         self.assertEqual(len(m["custom_tools"]), 33)
         self.assertEqual(len(m["mcps"]), 10)
         self.assertEqual(len(m["intercept_rules"]), 6)
@@ -84,15 +84,16 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(kit.find_artex(str(self.artex)), self.artex.resolve())
 
     def test_install_and_uninstall_skills(self):
+        skill_count = len(kit.load_manifest()["skills"])
         res = kit.install_skills(self.artex)
-        self.assertEqual(len(res["installed"]), 29)
+        self.assertEqual(len(res["installed"]), skill_count)
         self.assertEqual(res["skipped"], [])
         for name in kit.load_manifest()["skills"]:
             self.assertTrue((self.artex / "skills" / name / "SKILL.md").is_file())
         state = kit.load_state(self.artex)
-        self.assertEqual(len(state["installed_skills"]), 29)
+        self.assertEqual(len(state["installed_skills"]), skill_count)
         removed, missing = kit.remove_skills(self.artex)
-        self.assertEqual(len(removed), 29)
+        self.assertEqual(len(removed), skill_count)
         self.assertTrue((self.artex / "skills" / "user-skill" / "SKILL.md").is_file())
 
     def test_conflicting_skill_skipped_then_forced(self):
