@@ -511,8 +511,39 @@ class SandboxInfraTests(unittest.TestCase):
 
     def test_makefile_targets(self):
         mk = (ROOT / "Makefile").read_text(encoding="utf-8")
-        for target in ("build:", "sandbox:", "build-full:", "tools:", "uat:", "servers:", "clean:"):
+        for target in ("build:", "sandbox:", "build-full:", "tools:", "uat:", "servers:", "clean:",
+                       "integrate:", "kit-doctor:", "kit-sync:", "platform-up:"):
             self.assertIn(target, mk)
+
+    def test_integrate_script(self):
+        p = ROOT / "scripts" / "integrate.sh"
+        self.assertTrue(p.is_file())
+        self.assertTrue(os.access(p, os.X_OK), "integrate.sh is not executable")
+        if shutil.which("bash"):
+            r = subprocess.run(["bash", "-n", str(p)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+
+class PlatformIntegrationTests(unittest.TestCase):
+    def test_find_artex_includes_in_tree_candidate(self):
+        # The installer must look for the bundled lowercase ./artex, not only
+        # the historical external ./ARTEX checkout.
+        import inspect
+        src = inspect.getsource(kit.find_artex)
+        self.assertIn('"artex"', src)
+
+    def test_discovers_bundled_platform_when_present(self):
+        art = ROOT / "artex"
+        if not kit.looks_like_artex(art):
+            self.skipTest("bundled artex/ platform not present in this checkout")
+        self.assertEqual(kit.find_artex(), art.resolve())
+
+    def test_bundled_platform_is_valid_checkout(self):
+        art = ROOT / "artex"
+        if not art.is_dir():
+            self.skipTest("bundled artex/ platform not present in this checkout")
+        self.assertTrue(kit.looks_like_artex(art),
+                        "in-tree artex/ should satisfy looks_like_artex (cmd/artex/main.go, skills/, go.mod)")
 
 
 if __name__ == "__main__":

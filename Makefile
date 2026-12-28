@@ -59,6 +59,32 @@ servers: ## Start redirector+relay (localhost only; needs docker/.env)
 servers-down: ## Stop redirector+relay
 	$(COMPOSE) --profile servers down
 
+# --- integration with the bundled ARTEX platform (./artex) ------------------
+ARTEX_DIR ?= artex
+PROFILE   ?= balanced
+
+.PHONY: kit-doctor integrate kit-sync platform-build platform-up platform-down
+kit-doctor: ## Validate the kit and auto-discover the in-tree ARTEX platform
+	python3 scripts/artex_kit.py doctor
+
+integrate: ## Install the kit into ./artex (skills + env; API sync if ARTEX_TOKEN set)
+	PROFILE="$(PROFILE)" ARTEX_DIR="$(ARTEX_DIR)" bash scripts/integrate.sh
+
+kit-sync: ## Sync tools/MCP/rules/visibility to a running ARTEX (needs ARTEX_TOKEN)
+	@test -n "$(ARTEX_TOKEN)" || { echo "set ARTEX_TOKEN=<operator jwt> (platform must be running)"; exit 2; }
+	ARTEX_TOKEN="$(ARTEX_TOKEN)" python3 scripts/artex_kit.py install \
+		--artex-dir $(ARTEX_DIR) --no-skills --no-env
+
+platform-build: ## Build the bundled ARTEX platform images
+	cd $(ARTEX_DIR) && docker compose build
+
+platform-up: ## Start the bundled ARTEX platform (needs $(ARTEX_DIR)/.env)
+	@test -f $(ARTEX_DIR)/.env || { echo "create $(ARTEX_DIR)/.env (see $(ARTEX_DIR)/INSTALL.md; set ARTEX_RUNNER_TOKEN)"; exit 2; }
+	cd $(ARTEX_DIR) && docker compose up -d
+
+platform-down: ## Stop the bundled ARTEX platform
+	cd $(ARTEX_DIR) && docker compose down
+
 # --- housekeeping ------------------------------------------------------------
 .PHONY: clean
 clean: ## Remove sandbox containers, networks and built images

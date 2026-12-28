@@ -159,6 +159,36 @@ set your authorized scope in `docker/redirector-config.json`, then:
 docker compose --profile servers up relay redirector
 ```
 
+## Integration with the bundled ARTEX platform
+
+This repo now vendors the ARTEX platform in-tree at [`artex/`](artex/), so the
+kit and the platform live together. The installer auto-discovers `./artex` — no
+`--artex-dir` needed — and `scripts/integrate.sh` (via `make integrate`) wires
+the kit into it:
+
+```bash
+make kit-doctor     # validate the kit + auto-discovered platform
+make integrate      # copy skills into artex/skills and patch artex/.env (offline)
+```
+
+Installed skills are **generated** into `artex/skills` from the kit's own
+`skills/` (the source of truth); they are not committed. ARTEX's compose mounts
+`./skills`, so skill changes are picked up live without an image rebuild.
+
+The custom tools, MCP presets, intercept rules and skill visibility are applied
+through ARTEX's HTTP API, so the platform must be running and you need an
+operator JWT:
+
+```bash
+make platform-build                 # build the ARTEX images
+make platform-up                    # start it (needs artex/.env w/ ARTEX_RUNNER_TOKEN)
+ARTEX_TOKEN=<operator-jwt> make kit-sync
+```
+
+`make integrate` also performs the API sync in one step when `ARTEX_TOKEN` is
+set in the environment. The API defaults to `http://127.0.0.1:8787` (the
+platform's published port); override with `ARTEX_URL`.
+
 ## CLI reference
 
 | Command | Purpose |

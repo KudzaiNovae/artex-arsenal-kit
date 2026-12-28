@@ -212,9 +212,16 @@ def find_artex(explicit=None):
     if os.environ.get("ARTEX_DIR"):
         candidates.append(pathlib.Path(os.environ["ARTEX_DIR"]))
     cwd = pathlib.Path.cwd().resolve()
+    # The arsenal kit now bundles the platform in-tree at ./artex (lowercase);
+    # prefer that, then fall back to the historical external checkout layouts.
+    here = pathlib.Path(__file__).resolve().parent.parent  # repo root
+    candidates.extend([here / "artex", cwd / "artex"])
     candidates.append(cwd)
     candidates.extend(list(cwd.parents))
-    candidates.extend([cwd / "ARTEX", cwd.parent / "ARTEX", pathlib.Path("/opt/ARTEX"), pathlib.Path.home() / "ARTEX"])
+    candidates.extend([
+        cwd / "ARTEX", cwd.parent / "artex", cwd.parent / "ARTEX",
+        pathlib.Path("/opt/ARTEX"), pathlib.Path.home() / "ARTEX",
+    ])
     seen = set()
     for c in candidates:
         try:
