@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+
+- Added 22 authored skills: wireless, iot-firmware, ot-ics, osint-recon, social-engineering-phishing, cicd-supply-chain, smart-contract, dfir-forensics, detection-engineering, password-hash-cracking, network-protocol-fuzzing, threat-modeling; advanced web (http-request-smuggling, web-cache-poisoning-deception, ssrf-advanced-exploitation, insecure-deserialization, oauth-oidc-saml-attacks, prototype-pollution, graphql-advanced-exploitation, web-race-conditions); and cve-nday-exploitation + cve-monitoring-triage.
+- Vendored ARTEX-Ultra components under `contrib/ultra/` (detections: Sigma/Suricata/MISP/ATT&CK; `security/` Go source; hardened/cloud configs) and the `api-recon` (translated to English) and `playwright-cli` skills; secret-scan now skips `contrib/`. Attribution in `THIRD_PARTY_NOTICES.md` (AGPL-3.0, markmini1234).
+- Performance: recon/scan tools now set explicit `timeout_ms` (fail fast instead of the sandbox's 10-min default); `ffuf_fuzz` higher default rate + raised cap + `threads` + `-maxtime`; `httpx_probe` batched `targets` list + `-threads`; `nuclei_scan` `-c`/`-rl` concurrency+rate; `nmap_scan` `-T4` timing.
+- 53 skills, 33 custom tools, 10 MCP presets total.
+
 ## 1.2.0
 
 - Added redirector/tunnel module (`redirector/`): direct HTTP+Streamable-HTTP-MCP agent, C2-style reverse long-poll relay, stdio MCP bridge, scope enforcement, command allowlist, audit JSONL and server-side output filtering for lower latency/fewer tokens.

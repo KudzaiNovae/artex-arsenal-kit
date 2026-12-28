@@ -14,9 +14,9 @@
 
 ARTEX is already a strong autonomous offensive-security platform, but a fresh checkout ships a small default skill set, no custom recon/exploitation tools, no MCP presets beyond the browser, and no stealth baseline. This kit upgrades an existing ARTEX installation without forking or patching the core:
 
-- **29 skills** — web/API pentest, end-to-end pentest, internal network, Active Directory, mobile, cloud/infrastructure, reverse engineering, exploit development, CVE research from fingerprint, web exploitation, post-exploitation, AI red teaming, red-team operations, recon one-liners, C2 operations, redirector operations, code audit, container security, vulnerability playbooks, decoy/honeypot detection and stealth/fingerprint control.
-- **29 custom tools** — safe Python wrappers around bundled CLI tools plus pure-stdlib HTTP, TLS, JWT, GraphQL, CORS, CVE lookup, tech fingerprint, takeover/AXFR checks, SSTI/XSS/redirect probes, secret scan, S3 exposure check, payload encoding, hash identification and an ArtexPot-style decoy/honeypot detector — all with realistic browser User-Agents and conservative defaults.
-- **12 MCP presets + examples** — neurosploit, rea, IDA Pro, Ghidra, radare2, Binary Ninja, Frida, Burp, Metasploit, C2 adapters and redirector/redirector-relay, plus runner profile and HTTP MCP templates.
+- **53 skills** — the original pentest/AD/mobile/cloud/RE/exploit/C2/redirector set, plus authored coverage for wireless, IoT/firmware, OT/ICS, OSINT, social engineering, CI/CD & supply chain, smart contracts, DFIR, detection engineering, password/hash cracking, protocol fuzzing and threat modeling; advanced web attacks (HTTP request smuggling, cache poisoning, advanced SSRF, insecure deserialization, OAuth/OIDC/SAML, prototype pollution, advanced GraphQL, race conditions); CVE n-day exploitation and monitoring/triage; and the vendored `api-recon` and `playwright-cli` skills.
+- **33 custom tools** — safe Python wrappers around bundled CLI tools plus pure-stdlib HTTP, TLS, JWT, GraphQL, CORS, CVE lookup, tech fingerprint, takeover/AXFR checks, SSTI/XSS/redirect probes, secret scan, S3 exposure check, payload encoding, hash identification and an ArtexPot-style decoy/honeypot detector — all with realistic browser User-Agents and conservative defaults.
+- **10 MCP presets + examples** — neurosploit, rea, IDA Pro, Ghidra, radare2, Binary Ninja, Frida, Burp, Metasploit, C2 adapters and redirector/redirector-relay, plus runner profile and HTTP MCP templates.
 - **6 idempotent hardening rules** — approval/deny tripwires for third-party code, package installation, remote shell piping, ARTEX key/DSN access and ArtexPot-style decoy/honeypot artifact execution.
 - **4 environment profiles** — `balanced`, `stealth`, `lab` and `opsec`, with a fingerprint audit and a `strip-fingerprints` setup command.
 - **C2 adapters** — SliverC2, AdaptixC2, Cobalt Strike and generic HTTP bridges with CLI + MCP server, audit logging and cleanup ledger.
@@ -199,7 +199,7 @@ platform's published port); override with `ARTEX_URL`.
 | `status` | Show kit version, installed skills, env profile and state |
 | `audit` | Audit `.env` and `config.json` for fingerprint and hardening gaps |
 | `apply-env --profile balanced\|stealth\|lab` | Patch only the `.env` managed block |
-| `sync-tools` | Create/update the 29 custom tools via API |
+| `sync-tools` | Create/update the 33 custom tools via API |
 | `sync-mcp [--force]` | Create/update MCP presets via API |
 | `sync-rules` | Create/update `[arsenal]` intercept rules via API |
 | `sync-visibility --agents worker,pentest,mainagent,retester` | Enable installed skills for selected agents (preserves existing visibility) |
@@ -210,7 +210,7 @@ Useful flags: `--artex-dir PATH`, `--api-url URL`, `--token JWT`, `--token-file 
 
 State is recorded in `<artex>/.artex-arsenal-kit.json`; `.env` backups are written next to `.env` as `.env.arsenal.bak-<timestamp>`; conflicting skills (with `--force`) are backed up under `<artex>/.arsenal-backups/`.
 
-## Skills (29)
+## Skills (53)
 
 ### Web, API and bug bounty
 
@@ -257,7 +257,7 @@ State is recorded in `<artex>/.artex-arsenal-kit.json`; `.env` backups are writt
 - `red-team-operations` — red-team doctrine, exploit depth, attack-path chaining, OPSEC and chain playbooks.
 - `stealth-fingerprint-control` — low-fingerprint baseline, UA/header hygiene, tool overrides, pacing, proxy/DNS discipline and limitations.
 
-## Custom tools (29)
+## Custom tools (33)
 
 All tools are `script` kind (Python 3 stdlib), run inside the ARTEX worker sandbox, validate parameters, avoid shell injection, apply a realistic Chrome User-Agent by default and are marked `deferred` to keep the system prompt small. They respect ARTEX target-gate and egress policy because they execute through the normal sandboxed script path.
 
