@@ -4,6 +4,8 @@
 
 ![ARTEX platform](assets/artex-platform.png)
 
+> **Bundled ARTEX.** This repository vendors the full [ARTEX](https://github.com/BaaRai/ARTEX) platform under [`artex/`](artex/) so the platform and this upgrade kit live in a single checkout. ARTEX is licensed **AGPL-3.0**; see [Licensing](#license) below. To install the kit against the bundled copy, pass `--artex-dir ./artex`.
+
 > **Authorized security testing only.** Every skill, tool and rule in this kit is for authorized engagements, labs and bug bounty scopes. The kit does not grant authorization and does not bypass ARTEX scope, target-gate or approval controls. You are responsible for having written permission before testing any target.
 
 ---
@@ -378,6 +380,7 @@ Only skills recorded in the kit state file and the managed `.env` block are remo
 
 ```text
 artex-arsenal-kit/
+├── artex/ (bundled ARTEX platform — AGPL-3.0, see artex/LICENSE)
 ├── install.sh / install.ps1 / uninstall.sh / uninstall.ps1
 ├── manifest.json
 ├── scripts/artex_kit.py
@@ -408,7 +411,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Run `python3 scripts/artex_kit.py valida
 
 ## License
 
-MIT for the kit scripts, docs and custom tools. Included reference playbooks and skills adapted from MIT-licensed sources retain their attribution; ARTEX itself is AGPL-3.0 and is not redistributed in this repository.
+This repository bundles the AGPL-3.0 ARTEX platform (under [`artex/`](artex/)), so the **combined work is distributed under [AGPL-3.0-or-later](LICENSE)**. AGPL-3.0 is strong (network) copyleft and cannot be sublicensed under MIT; running a modified version as a network service obliges you to offer the corresponding source.
+
+The kit's own scripts, docs and custom tools were authored under the MIT license by Joas A Santos; that notice is preserved verbatim in [`LICENSE-ARSENAL-KIT-MIT.txt`](LICENSE-ARSENAL-KIT-MIT.txt). Those files may still be reused under MIT in isolation, but their distribution as part of this combined repository is governed by AGPL-3.0. ARTEX retains its own license at [`artex/LICENSE`](artex/LICENSE). See [`NOTICE`](NOTICE) for a summary.
 
 ---
 
