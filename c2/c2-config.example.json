@@ -17,15 +17,6 @@
     "timeout_seconds": 60,
     "audit_log": "/workspace/c2-audit.jsonl"
   },
-  "cobaltstrike": {
-    "kind": "cobaltstrike",
-    "mode": "http",
-    "base_url": "${CS_BRIDGE_URL}",
-    "token_env": "CS_BRIDGE_TOKEN",
-    "verify_tls": true,
-    "timeout_seconds": 60,
-    "audit_log": "/workspace/c2-audit.jsonl"
-  },
   "generic": {
     "kind": "generic_http",
     "mode": "http",

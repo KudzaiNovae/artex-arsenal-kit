@@ -87,6 +87,76 @@ python3 scripts/artex_kit.py validate
 
 Restart ARTEX after installing skills or changing `.env` so the skill loader and configuration reload. Custom tools, MCP presets and intercept rules are applied through the API and take effect immediately; refresh the UI if it was open.
 
+## Docker sandbox
+
+The kit ships a self-contained Docker sandbox so you can validate, test and run
+it in isolation from your host. The kit itself is pure Python 3.9+ stdlib, so
+the `slim` image has no third-party dependencies.
+
+Two image targets:
+
+| Target | Contents | Use |
+| --- | --- | --- |
+| `slim` | kit + Python stdlib only | validate, run tests, develop (fast) |
+| `full` | `slim` + free CLI tools: `nmap`, `sqlmap`, `whois`, `dig`, `nuclei`, `httpx`, `dnsx`, `subfinder`, `katana`, `ffuf`, `dalfox`, `nikto`, `whatweb`, `wafw00f`, `sslscan`, `sslyze`, `testssl.sh` | real scanning / UAT |
+
+Commercial tooling referenced by some MCP presets (Burp Pro, Metasploit Pro) is
+**not** installed; the paid-only IDA Pro and Binary Ninja presets were removed in
+favour of the free Ghidra/radare2 presets.
+
+```bash
+# Dev / test (slim)
+docker compose build kit
+docker compose run --rm kit        # validate + run the full test suite
+docker compose run --rm shell      # interactive shell
+
+# Full toolbox
+docker compose build kit-full
+docker compose run --rm kit-full   # validate + confirm every CLI tool is present
+docker compose run --rm shell-full # shell with all tools on PATH
+```
+
+A `Makefile` wraps the common flows: `make help`, `make sandbox`, `make tools`,
+`make uat`, `make servers`.
+
+### UAT attack simulation (pre-prod gate)
+
+`scripts/uat_scan.sh` runs a realistic, mostly non-destructive attack simulation
+against a host you are authorized to test, and writes a timestamped report under
+`docker/reports/`. It chains recon (`nmap`, `whatweb`, `httpx`, `subfinder`), TLS
+posture (`sslscan`, `sslyze`), HTTP hardening (the kit's `security_headers_audit`,
+`cookie_audit`, `csp_audit`, `dmarc_spf_check`), WAF detection (`wafw00f`) and
+known-vuln scanning (`nuclei`, `nikto`). Active injection/XSS probes (`sqlmap`,
+`dalfox`) are opt-in.
+
+```bash
+# Authorized UAT host only. UAT_CONFIRM must equal the target hostname.
+TARGET=https://uat.example.com UAT_CONFIRM=uat.example.com \
+  docker compose --profile uat run --rm uat
+
+# Enable active injection/XSS probes:
+TARGET=https://uat.example.com UAT_CONFIRM=uat.example.com UAT_ACTIVE=1 \
+  docker compose --profile uat run --rm uat
+
+# Standalone OWASP ZAP baseline scan (official image):
+TARGET=https://uat.example.com docker compose --profile uat run --rm zap \
+  zap-baseline.py -t "$TARGET" -r zap-report.html
+```
+
+> **Authorized use only.** `uat_scan.sh` refuses to run unless `UAT_CONFIRM`
+> matches the target host — an explicit acknowledgement that you are authorized
+> to test it. Point it at your own UAT/staging, never at third-party systems.
+
+### Redirector / relay servers
+
+The redirector and relay run behind the `servers` compose profile, bound to
+`127.0.0.1` only. Copy `docker/.env.example` to `docker/.env`, set the tokens,
+set your authorized scope in `docker/redirector-config.json`, then:
+
+```bash
+docker compose --profile servers up relay redirector
+```
+
 ## CLI reference
 
 | Command | Purpose |

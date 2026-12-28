@@ -24,16 +24,6 @@
     "timeout_seconds": 120
   },
   {
-    "name": "ida-pro-mcp",
-    "transport": "stdio",
-    "command": "ida-pro-mcp",
-    "args": [],
-    "env": {},
-    "enabled": false,
-    "insecure": false,
-    "timeout_seconds": 120
-  },
-  {
     "name": "ghidra-mcp",
     "transport": "stdio",
     "command": "ghidra-mcp",
@@ -47,16 +37,6 @@
     "name": "radare2-mcp",
     "transport": "stdio",
     "command": "r2mcp",
-    "args": [],
-    "env": {},
-    "enabled": false,
-    "insecure": false,
-    "timeout_seconds": 120
-  },
-  {
-    "name": "binaryninja-mcp",
-    "transport": "stdio",
-    "command": "binaryninja-mcp",
     "args": [],
     "env": {},
     "enabled": false,
