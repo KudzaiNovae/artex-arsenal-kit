@@ -117,3 +117,27 @@ benchmark-results/
 /skills/vulnerability-playbooks/
 /skills/web-exploitation/
 /skills/web-payloads-advanced/
+
+# kit skills installed by make integrate (batch 2 — canonical source: repo-root skills/)
+/skills/cicd-supply-chain-security/
+/skills/cve-monitoring-triage/
+/skills/cve-nday-exploitation/
+/skills/detection-engineering/
+/skills/dfir-forensics/
+/skills/graphql-advanced-exploitation/
+/skills/http-request-smuggling/
+/skills/insecure-deserialization/
+/skills/iot-firmware-security/
+/skills/network-protocol-fuzzing/
+/skills/oauth-oidc-saml-attacks/
+/skills/osint-recon/
+/skills/ot-ics-security/
+/skills/password-hash-cracking/
+/skills/prototype-pollution/
+/skills/smart-contract-security/
+/skills/social-engineering-phishing/
+/skills/ssrf-advanced-exploitation/
+/skills/threat-modeling/
+/skills/web-cache-poisoning-deception/
+/skills/web-race-conditions/
+/skills/wireless-security/
