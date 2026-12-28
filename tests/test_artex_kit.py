@@ -1,7 +1,9 @@
 import http.server
 import importlib.util
 import json
+import os
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -22,10 +24,25 @@ class KitValidationTests(unittest.TestCase):
     def test_manifest_counts(self):
         m = kit.load_manifest()
         self.assertEqual(len(m["skills"]), 29)
-        self.assertEqual(len(m["custom_tools"]), 29)
-        self.assertEqual(len(m["mcps"]), 12)
+        self.assertEqual(len(m["custom_tools"]), 33)
+        self.assertEqual(len(m["mcps"]), 10)
         self.assertEqual(len(m["intercept_rules"]), 6)
         self.assertEqual(len(m["env_profiles"]), 4)
+
+    def test_no_paid_only_presets(self):
+        # Paid/commercial-only MCP presets were dropped in favour of free tools.
+        m = kit.load_manifest()
+        for paid in ("ida-pro-mcp", "binaryninja-mcp"):
+            self.assertNotIn(paid, m["mcps"], "%s should be dropped (paid-only)" % paid)
+        presets = json.loads((ROOT / "mcps" / "presets.json").read_text(encoding="utf-8"))
+        names = {p.get("name") for p in presets}
+        self.assertFalse(names & {"ida-pro-mcp", "binaryninja-mcp"})
+
+    def test_new_defensive_tools_registered(self):
+        m = kit.load_manifest()
+        for name in ("security_headers_audit", "csp_audit", "cookie_audit", "dmarc_spf_check"):
+            self.assertIn(name, m["custom_tools"])
+            self.assertTrue((ROOT / "custom-tools" / (name + ".json")).is_file())
 
     def test_skill_frontmatter_names(self):
         for name in kit.load_manifest()["skills"]:
@@ -268,6 +285,79 @@ class ToolScriptTests(unittest.TestCase):
             srv.shutdown()
             srv.server_close()
 
+    def test_defensive_tools_against_local_server(self):
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                import urllib.parse as up
+                parsed = up.urlparse(self.path)
+                if parsed.path == "/resolve":
+                    q = up.parse_qs(parsed.query)
+                    name = (q.get("name", [""])[0]).lower()
+                    recs = {
+                        "scope.test": ["v=spf1 include:_spf.example.com ~all"],
+                        "_dmarc.scope.test": ["v=DMARC1; p=none; rua=mailto:a@scope.test"],
+                    }.get(name, [])
+                    answer = [{"name": name, "type": 16, "data": '"%s"' % r} for r in recs]
+                    body = json.dumps({"Status": 0, "Answer": answer}).encode()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/dns-json")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                body = b"<html><head><title>app</title></head><body>ok</body></html>"
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html")
+                self.send_header("Content-Security-Policy", "default-src *; script-src 'unsafe-inline'")
+                self.send_header("Set-Cookie", "sessionid=abc123; Path=/")
+                self.send_header("Set-Cookie", "prefs=dark; Secure; HttpOnly; SameSite=Lax")
+                self.send_header("Server", "nginx/1.18.0")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        srv = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        base = "http://127.0.0.1:%d" % srv.server_port
+        try:
+            code, out = self.run_tool("security_headers_audit", {"url": base + "/"})
+            self.assertEqual(code, 0, out)
+            self.assertIn("MISSING", out)
+            self.assertIn("x-frame-options", out)
+            self.assertIn("nginx/1.18.0", out)  # tech leakage reported
+            self.assertIn("Score:", out)
+
+            code, out = self.run_tool("cookie_audit", {"url": base + "/"})
+            self.assertEqual(code, 0, out)
+            self.assertIn("missing HttpOnly", out)
+            self.assertIn("missing Secure", out)
+            self.assertIn("prefs", out)
+
+            code, out = self.run_tool("csp_audit", {"url": base + "/"})
+            self.assertEqual(code, 0, out)
+            self.assertIn("[HIGH]", out)
+            self.assertIn("unsafe-inline", out)
+
+            code, out = self.run_tool("csp_audit", {"policy": "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"})
+            self.assertEqual(code, 0, out)
+            self.assertNotIn("[HIGH]", out)
+
+            code, out = self.run_tool(
+                "dmarc_spf_check", {"domain": "scope.test", "resolver": base + "/resolve"}
+            )
+            self.assertEqual(code, 0, out)
+            self.assertIn("v=spf1", out)
+            self.assertIn("p=none", out)
+            self.assertIn("~all", out)
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
     def test_all_script_tools_smoke(self):
         for name in kit.load_manifest()["custom_tools"]:
             code, out = self.run_tool(name, {})
@@ -374,6 +464,55 @@ class C2AdapterTests(unittest.TestCase):
             self.assertTrue(audit.is_file())
             bad = adapter.perform("execute", session="sess1\nmalicious", command="whoami")
             self.assertFalse(bad["ok"])
+
+
+class SandboxInfraTests(unittest.TestCase):
+    def test_dockerfile_targets(self):
+        df = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+        self.assertIn("AS slim", df)
+        self.assertIn("AS full", df)
+        self.assertIn("AS go-tools", df)
+        # slim must stay dependency-free: no apt/pip in the slim stage
+        slim = df.split("AS slim", 1)[1].split("AS full", 1)[0]
+        self.assertNotIn("apt-get", slim)
+        self.assertNotIn("pip install", slim)
+
+    def test_compose_services_and_safety(self):
+        c = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+        for svc in ("kit:", "shell:", "kit-full:", "shell-full:", "redirector:", "relay:", "uat:", "zap:"):
+            self.assertIn(svc, c, "missing compose service %s" % svc)
+        # servers must bind to localhost only, never 0.0.0.0, on the host side
+        self.assertIn("127.0.0.1:8790:8790", c)
+        self.assertIn("127.0.0.1:8791:8791", c)
+        self.assertNotIn("0.0.0.0:87", c)
+
+    def test_uat_script(self):
+        p = ROOT / "scripts" / "uat_scan.sh"
+        self.assertTrue(p.is_file())
+        self.assertTrue(os.access(p, os.X_OK), "uat_scan.sh is not executable")
+        text = p.read_text(encoding="utf-8")
+        # authorization gate must exist
+        self.assertIn("UAT_CONFIRM", text)
+        self.assertIn("authorization gate", text.lower())
+        if shutil.which("bash"):
+            r = subprocess.run(["bash", "-n", str(p)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_uat_gate_refuses_without_confirmation(self):
+        if not shutil.which("bash"):
+            self.skipTest("bash not available")
+        env = dict(os.environ, TARGET="https://uat.example.com", UAT_CONFIRM="")
+        r = subprocess.run(
+            ["bash", str(ROOT / "scripts" / "uat_scan.sh")],
+            capture_output=True, text=True, env=env, timeout=20,
+        )
+        self.assertEqual(r.returncode, 3, "gate should exit 3 without confirmation")
+        self.assertIn("authorization gate", (r.stdout + r.stderr).lower())
+
+    def test_makefile_targets(self):
+        mk = (ROOT / "Makefile").read_text(encoding="utf-8")
+        for target in ("build:", "sandbox:", "build-full:", "tools:", "uat:", "servers:", "clean:"):
+            self.assertIn(target, mk)
 
 
 if __name__ == "__main__":

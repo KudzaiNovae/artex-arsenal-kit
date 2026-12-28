@@ -10,3 +10,8 @@ Thumbs.db
 .env.*
 !.env.example
 *.bak-*
+
+# Docker sandbox runtime
+docker/.env
+docker/reports/*
+!docker/reports/.gitkeep
