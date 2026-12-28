@@ -15,7 +15,12 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST_PATH = ROOT / "manifest.json"
 STATE_NAME = ".artex-arsenal-kit.json"
-PROFILES = ["balanced", "stealth", "lab", "opsec"]
+# Derived from the shipped profile files so a new presets/env/*.env is selectable
+# without editing this list (balanced first, then alphabetical).
+PROFILES = sorted(
+    (p.stem for p in (ROOT / "presets" / "env").glob("*.env")),
+    key=lambda n: (n != "balanced", n),
+) or ["balanced", "stealth", "lab", "opsec", "autonomous"]
 ENV_START = "# >>> artex-arsenal-kit >>>"
 ENV_END = "# <<< artex-arsenal-kit <<<"
 FORBIDDEN_TERMS = (r"(?i)\bunico\b", r"(?i)@unico\.io", r"(?i)acesso-io", r"(?i)security-offsec")

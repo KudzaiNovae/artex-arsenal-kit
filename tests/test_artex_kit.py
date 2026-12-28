@@ -547,5 +547,96 @@ class PlatformIntegrationTests(unittest.TestCase):
                         "in-tree artex/ should satisfy looks_like_artex (cmd/artex/main.go, skills/, go.mod)")
 
 
+class ComprehensiveCoverageTests(unittest.TestCase):
+    """Gap-closing checks: manifest<->disk consistency, cross-field integrity,
+    no duplicates, profile selectability, and sync-payload shape."""
+
+    def man(self):
+        return kit.load_manifest()
+
+    def test_all_profiles_selectable(self):
+        # Regression: every shipped presets/env/*.env must be a valid --profile choice
+        # (autonomous.env was shipped but missing from the choices list before this).
+        shipped = {p.stem for p in (ROOT / "presets" / "env").glob("*.env")}
+        self.assertTrue(shipped, "no env profiles shipped")
+        self.assertTrue(shipped.issubset(set(kit.PROFILES)),
+                        "profiles on disk not selectable via --profile: %s" % (shipped - set(kit.PROFILES)))
+        self.assertEqual(set(self.man()["env_profiles"]), shipped,
+                         "manifest env_profiles != shipped .env files")
+
+    def test_default_env_profile_valid(self):
+        m = self.man()
+        self.assertIn(m["default_env_profile"], m["env_profiles"])
+
+    def test_skills_manifest_matches_disk(self):
+        disk = {p.name for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").is_file()}
+        self.assertEqual(disk, set(self.man()["skills"]), "skills on disk != manifest (drift)")
+
+    def test_custom_tools_manifest_matches_disk(self):
+        disk = {p.stem for p in (ROOT / "custom-tools").glob("*.json")}
+        self.assertEqual(disk, set(self.man()["custom_tools"]))
+
+    def test_no_duplicate_names(self):
+        for key in ("skills", "custom_tools", "mcps", "intercept_rules", "env_profiles"):
+            names = self.man()[key]
+            self.assertEqual(len(names), len(set(names)), "duplicate entries in %s" % key)
+
+    def test_mcp_presets_wellformed(self):
+        presets = json.loads((ROOT / "mcps" / "presets.json").read_text(encoding="utf-8"))
+        self.assertEqual({p["name"] for p in presets}, set(self.man()["mcps"]))
+        for p in presets:
+            self.assertTrue(p.get("name"))
+            self.assertIn(p.get("transport"), ("stdio", "sse", "http", "streamable-http"))
+            if p["transport"] == "stdio":
+                self.assertTrue(p.get("command"), "%s: stdio needs a command" % p["name"])
+            else:
+                self.assertTrue(p.get("url") or p.get("httpUrl"), "%s: remote transport needs a url" % p["name"])
+
+    def test_intercept_rules_wellformed(self):
+        rules = json.loads((ROOT / "rules" / "arsenal-intercept-rules.json").read_text(encoding="utf-8"))
+        self.assertEqual({r["name"] for r in rules}, set(self.man()["intercept_rules"]))
+        for r in rules:
+            self.assertIn(r["action"], ("ask", "deny", "allow", "block"))
+            self.assertTrue(r.get("match_target"))
+            self.assertIsInstance(r["priority"], int)
+            if r.get("match_type") == "regex":
+                re.compile(r["pattern"])  # must be a compilable pattern
+
+    def test_every_custom_tool_code_parses(self):
+        # All tools are kind=script (python); exec.code must parse and required<=properties.
+        import ast
+        for name in self.man()["custom_tools"]:
+            t = json.loads((ROOT / "custom-tools" / (name + ".json")).read_text(encoding="utf-8"))
+            ast.parse(t["exec"]["code"])
+            props = t["schema"].get("properties", {})
+            for req in t["schema"].get("required", []):
+                self.assertIn(req, props, "%s: required %r missing from properties" % (name, req))
+
+    def test_default_agents_known(self):
+        known = {"goals", "planner", "mainagent", "worker", "auto", "pentest", "reporter", "retester"}
+        for a in self.man()["default_agents"]:
+            self.assertIn(a, known, "unknown default agent %r" % a)
+
+    def test_sync_payload_shape(self):
+        # Fields the ARTEX API install path consumes for each custom tool.
+        for name in self.man()["custom_tools"]:
+            t = json.loads((ROOT / "custom-tools" / (name + ".json")).read_text(encoding="utf-8"))
+            for field in ("key", "kind", "schema", "exec", "agents", "enabled"):
+                self.assertIn(field, t, "%s missing %s" % (name, field))
+            self.assertIsInstance(t["agents"], list)
+
+
+class CIConfigTests(unittest.TestCase):
+    def test_ci_workflow_present_and_runs_suite(self):
+        wf = ROOT / ".github" / "workflows" / "ci.yml"
+        if not wf.is_file():
+            self.skipTest("CI workflow not in this checkout (needs a workflow-scoped push)")
+        text = wf.read_text(encoding="utf-8")
+        self.assertIn("unittest", text, "CI must run the kit unittests")
+        self.assertIn("validate", text, "CI must run kit validate")
+
+
+import re  # noqa: E402  (used by the rule-regex check above)
+
 if __name__ == "__main__":
     unittest.main()
