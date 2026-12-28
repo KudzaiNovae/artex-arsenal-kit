@@ -1,6 +1,6 @@
 # Custom tools
 
-The kit ships 29 custom tools in `custom-tools/<key>.json`. Each file matches the ARTEX `POST /api/tools/custom` request shape:
+The kit ships 33 custom tools in `custom-tools/<key>.json`. Each file matches the ARTEX `POST /api/tools/custom` request shape:
 
 ```json
 {
