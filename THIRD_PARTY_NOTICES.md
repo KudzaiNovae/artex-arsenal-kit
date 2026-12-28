@@ -13,3 +13,9 @@ The `pentest-web-methodology`, `pentest-internal-network`, `pentest-mobile`, `bu
 ## ARTEX
 
 ARTEX is a separate project distributed under AGPL-3.0 at https://github.com/BaaRai/ARTEX. This kit does not redistribute ARTEX source code; it installs additive skills, tools, rules and configuration into an existing ARTEX checkout.
+
+## ARTEX-Ultra
+
+Material under `contrib/ultra/` (detection content, the `security/` Go packages, and the hardened/cloud deployment configs) and the `skills/api-recon` and `skills/playwright-cli` skills are vendored from ARTEX-Ultra, a parallel ARTEX fork by markmini1234.
+
+License: GNU AGPL-3.0-or-later — https://github.com/markmini1234/ARTEX-Ultra (vendored at commit 54b867dec6a7caae56a148cc06a20d9daf7ad347). ARTEX-Ultra is itself a continuation of the ARTEX project (github.com/Autumn-27/ARTEX); the `contrib/ultra/security/` Go packages retain their original `github.com/Autumn-27/artex/...` import paths so they drop into an ARTEX core checkout unchanged. `skills/api-recon/SKILL.md` has been translated to English; its bundled scripts are unmodified.

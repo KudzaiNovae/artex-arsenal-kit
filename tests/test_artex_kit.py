@@ -23,7 +23,7 @@ class KitValidationTests(unittest.TestCase):
 
     def test_manifest_counts(self):
         m = kit.load_manifest()
-        self.assertEqual(len(m["skills"]), 51)
+        self.assertEqual(len(m["skills"]), 53)
         self.assertEqual(len(m["custom_tools"]), 33)
         self.assertEqual(len(m["mcps"]), 10)
         self.assertEqual(len(m["intercept_rules"]), 6)
