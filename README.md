@@ -40,7 +40,7 @@ Skills and `.env` work offline. Custom tools, MCP presets, rules and visibility 
 
 ## Requirements
 
-- ARTEX checkout (tested with upstream `v0.7.2` / commit `9c5069c6`), running locally or in Docker.
+- ARTEX checkout (tested with upstream `v0.7.2` / commit `19b7b3d`), running locally or in Docker.
 - Python 3.9+ on the machine running the installer (no third-party Python packages required).
 - Optional: ARTEX operator JWT for API sync (`ARTEX_TOKEN`), e.g. from `/api/auth/login` or the browser session.
 - Optional: Docker for the ARTEX stack itself; the kit does not require Docker to install skills/env.

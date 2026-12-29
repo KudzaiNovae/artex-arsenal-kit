@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Synced the bundled ARTEX core under `artex/` to upstream [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) commit `19b7b3d` (from `9c5069c6`): 83 files updated, 24 added (agent worker/prompt/tools, db, server, traffic, notify, oob, egress-guard, proxyguard, web i18n/components, docs, install scripts). Vendored verbatim — no kit patches to the core.
 - Added `artex_kit.py context-budget`: a read-only report of the kit's model-context footprint under ARTEX progressive disclosure — always-on skill index vs the 1200-byte cap (with overflow/near-cap warnings), always-on vs deferred custom-tool weight, and the heaviest `SKILL.md` bodies (per-invocation cost). No behaviour change.
 - Added the `hexstrike` MCP preset (HexStrike AI by 0x4m4 / OTT Cybersecurity, MIT): an stdio MCP bridging 150+ security tools. Ships **disabled** and **localhost-pinned** (`http://127.0.0.1:8888`) by default — HexStrike's API is an unauthenticated command-execution surface, so keep it bound to localhost, behind the kit's scope enforcement, and approval-gated. Attribution in `THIRD_PARTY_NOTICES.md`.
 
