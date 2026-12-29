@@ -29,6 +29,22 @@ class KitValidationTests(unittest.TestCase):
         self.assertEqual(len(m["intercept_rules"]), 6)
         self.assertEqual(len(m["env_profiles"]), 5)
 
+    def test_context_budget(self):
+        r = kit.context_budget()
+        idx = r["skill_index"]
+        m = kit.load_manifest()
+        # Skill index never exceeds the ARTEX cap, and shown + hidden accounts for all names.
+        self.assertLessEqual(idx["bytes"], kit.SKILL_INDEX_MAX)
+        self.assertEqual(idx["names"], len(m["skills"]))
+        self.assertEqual(idx["shown"] + idx["hidden"], idx["names"])
+        # Every custom-tools JSON is counted as either always-on or deferred.
+        n_tool_files = len(list((ROOT / "custom-tools").glob("*.json")))
+        self.assertEqual(r["tools"]["always_on_n"] + r["tools"]["deferred_n"], n_tool_files)
+        # Body sizes are reported largest-first as (name, line_count).
+        bodies = r["skill_bodies"]
+        self.assertTrue(bodies and all(isinstance(n, str) and isinstance(l, int) for n, l in bodies))
+        self.assertEqual([l for _, l in bodies], sorted((l for _, l in bodies), reverse=True))
+
     def test_no_paid_only_presets(self):
         # Paid/commercial-only MCP presets were dropped in favour of free tools.
         m = kit.load_manifest()

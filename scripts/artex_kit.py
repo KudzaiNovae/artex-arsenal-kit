@@ -14,6 +14,8 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST_PATH = ROOT / "manifest.json"
+SKILL_INDEX_MAX = 1200        # mirrors skillIndexMax in artex/agent/deferred.go
+SKILL_BODY_WARN_LINES = 150   # SKILL.md bodies above this are heavy per invocation
 STATE_NAME = ".artex-arsenal-kit.json"
 # Derived from the shipped profile files so a new presets/env/*.env is selectable
 # without editing this list (balanced first, then alphabetical).
@@ -704,6 +706,91 @@ def cmd_audit(args):
     return 1 if any(level == "error" for level, _ in findings) else 0
 
 
+def context_budget():
+    """Measure the kit's model-visible context footprint under ARTEX progressive
+    disclosure. ARTEX injects a names-only skill index (capped at SKILL_INDEX_MAX
+    bytes) and defers skill bodies, skill-gated custom tools and most MCP tools
+    until a skill is invoked. A tool's exec.code runs server-side and never enters
+    model context, so only its description + schema are counted here."""
+    manifest = load_manifest()
+    skills = sorted(manifest.get("skills", []))
+
+    # Skill index: replicate SkillIndexBlock's greedy, sorted, byte-capped packing.
+    used = shown = 0
+    for n in skills:
+        sep = 2 if shown > 0 else 0
+        if used + sep + len(n) > SKILL_INDEX_MAX:
+            break
+        used += sep + len(n)
+        shown += 1
+    index = {"names": len(skills), "shown": shown, "hidden": len(skills) - shown,
+             "bytes": used, "cap": SKILL_INDEX_MAX, "headroom": SKILL_INDEX_MAX - used}
+
+    # Custom tools: always-on (deferred != true) vs deferred; visible = desc + schema.
+    aon_n = aon_w = dfr_n = dfr_w = 0
+    tool_dir = ROOT / "custom-tools"
+    for f in (sorted(tool_dir.glob("*.json")) if tool_dir.is_dir() else []):
+        try:
+            t = json.loads(read_text(f))
+        except Exception:
+            continue
+        w = len(t.get("description", "")) + len(json.dumps(t.get("schema", {}), ensure_ascii=False))
+        if t.get("deferred"):
+            dfr_n += 1; dfr_w += w
+        else:
+            aon_n += 1; aon_w += w
+    tools = {"always_on_n": aon_n, "always_on_bytes": aon_w,
+             "deferred_n": dfr_n, "deferred_bytes": dfr_w}
+
+    # SKILL.md body sizes = per-invocation cost when that skill loads.
+    skills_dir = ROOT / "skills"
+    bodies = []
+    for name in skills:
+        p = skills_dir / name / "SKILL.md"
+        if p.is_file():
+            bodies.append((name, len(read_text(p).splitlines())))
+    bodies.sort(key=lambda x: -x[1])
+    return {"skill_index": index, "tools": tools, "skill_bodies": bodies,
+            "mcps": len(manifest.get("mcps", []))}
+
+
+def cmd_context_budget(args):
+    r = context_budget()
+    idx, t = r["skill_index"], r["tools"]
+    print("ARTEX context budget (model-visible, under progressive disclosure)\n")
+    print("Always-on cost (present on every turn):")
+    print("  skill index : %d/%d bytes (~%d tokens), %d bytes headroom, %d/%d names shown"
+          % (idx["bytes"], idx["cap"], idx["bytes"] // 4, idx["headroom"], idx["shown"], idx["names"]))
+    if idx["hidden"]:
+        fail("  skill index OVERFLOW: %d of %d names hidden behind \"(+N more)\" — shorten "
+             "names or drop skills so the agent sees them all" % (idx["hidden"], idx["names"]))
+    elif idx["headroom"] < 120:
+        warn("  skill index near cap: %d bytes headroom (~%d more avg-length names) — adding "
+             "skills will soon start hiding names" % (idx["headroom"], max(1, idx["headroom"] // 22)))
+    print("  custom tools: %d always-on (%d bytes), %d deferred (%d bytes, revealed on skill load)"
+          % (t["always_on_n"], t["always_on_bytes"], t["deferred_n"], t["deferred_bytes"]))
+    if t["always_on_n"] == 0 and t["deferred_n"]:
+        ok("  all custom tools deferred — zero always-on tool cost")
+    print("  MCP presets : %d (skill-gated; unlocked on skill load)" % r["mcps"])
+    aon = idx["bytes"] + t["always_on_bytes"]
+    print("  => total always-on: ~%d bytes (~%d tokens)\n" % (aon, aon // 4))
+
+    print("Per-invocation cost (only when that skill is loaded), heaviest SKILL.md:")
+    for n, ln in r["skill_bodies"][:8]:
+        print("  %s %4d lines  %s" % ("!" if ln > SKILL_BODY_WARN_LINES else " ", ln, n))
+    extra = len(r["skill_bodies"]) - 8
+    if extra > 0:
+        print("    ... %d more" % extra)
+    heavy = [n for n, ln in r["skill_bodies"] if ln > SKILL_BODY_WARN_LINES]
+    if heavy:
+        warn("%d SKILL.md over %d lines (heavy when invoked): %s — consider moving inlined "
+             "scripts/tables into bundled files the skill reads on demand"
+             % (len(heavy), SKILL_BODY_WARN_LINES, ", ".join(heavy)))
+    else:
+        ok("no SKILL.md body over %d lines" % SKILL_BODY_WARN_LINES)
+    return 0
+
+
 def cmd_apply_env(args):
     artex = find_artex(args.artex_dir)
     if not artex:
@@ -891,6 +978,7 @@ def build_parser():
         ("doctor", "check kit, ARTEX checkout, API and configuration"),
         ("status", "show installed kit status"),
         ("audit", "audit ARTEX env/config for fingerprints and hardening gaps"),
+        ("context-budget", "report the kit's model-context footprint (skill index, tools, skill bodies)"),
     ):
         sp = sub.add_parser(name, help=help_text)
         add_common(sp, suppress=True)
@@ -949,6 +1037,8 @@ def main(argv=None):
         return cmd_status(args)
     if cmd == "audit":
         return cmd_audit(args)
+    if cmd == "context-budget":
+        return cmd_context_budget(args)
     if cmd == "apply-env":
         return cmd_apply_env(args)
     if cmd == "install":

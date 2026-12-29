@@ -198,6 +198,7 @@ platform's published port); override with `ARTEX_URL`.
 | `doctor` | Validate the kit and check ARTEX checkout, API reachability, token and config audit |
 | `status` | Show kit version, installed skills, env profile and state |
 | `audit` | Audit `.env` and `config.json` for fingerprint and hardening gaps |
+| `context-budget` | Report the kit's model-context footprint: always-on skill index vs ARTEX's cap, always-on/deferred tool weight, and the heaviest `SKILL.md` bodies |
 | `apply-env --profile balanced\|stealth\|lab\|autonomous` | Patch only the `.env` managed block |
 | `sync-tools` | Create/update the 33 custom tools via API |
 | `sync-mcp [--force]` | Create/update MCP presets via API |
