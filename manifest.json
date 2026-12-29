@@ -106,7 +106,8 @@
     "metasploit-mcp",
     "c2-adapters",
     "redirector",
-    "redirector-relay"
+    "redirector-relay",
+    "hexstrike"
   ],
   "intercept_rules": [
     "[arsenal] Third-party code download from code/exploit hosts",

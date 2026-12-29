@@ -25,3 +25,9 @@ License: GNU AGPL-3.0-or-later — https://github.com/markmini1234/ARTEX-Ultra (
 The reference files under `skills/ai-redteam/references/arcanum-taxonomy/` (attack intents, attack techniques, attack evasions, probe payloads, the AI defense checklist, threat-model questions and security questionnaire) are derived from the **Arcanum Prompt Injection Taxonomy** by Jason Haddix (Arcanum Information Security) — https://github.com/Arcanum-Sec/arc_pi_taxonomy/.
 
 License: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/. This copy was obtained via the `aisec/data/` directory of ZDS Core (https://github.com/saintzeroday/zds-core), which vendors the same CC BY 4.0 taxonomy. See `skills/ai-redteam/references/arcanum-taxonomy/ATTRIBUTION.md`. Used as reference material for authorized AI/LLM red-team engagements only.
+
+## HexStrike AI
+
+The `hexstrike` MCP preset (`mcps/presets.json`) targets HexStrike AI by 0x4m4 (OTT Cybersecurity LLC) — https://github.com/0x4m4/hexstrike-ai. This kit does not redistribute HexStrike; the preset only describes how to connect to a HexStrike instance the operator installs and runs themselves.
+
+License: MIT. HexStrike exposes 150+ offensive tools over an unauthenticated local API, so the preset ships `enabled: false` and pinned to `http://127.0.0.1:8888`. Run it only against authorized targets, keep the server bound to localhost (never expose port 8888), front it with the kit's redirector/scope enforcement, and require approval for tool calls.

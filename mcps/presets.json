@@ -108,5 +108,19 @@
     "enabled": false,
     "insecure": false,
     "timeout_seconds": 120
+  },
+  {
+    "name": "hexstrike",
+    "transport": "stdio",
+    "command": "python3",
+    "args": [
+      "/opt/hexstrike-ai/hexstrike_mcp.py",
+      "--server",
+      "http://127.0.0.1:8888"
+    ],
+    "env": {},
+    "enabled": false,
+    "insecure": false,
+    "timeout_seconds": 300
   }
 ]
