@@ -19,3 +19,9 @@ ARTEX is a separate project distributed under AGPL-3.0 at https://github.com/Baa
 Material under `contrib/ultra/` (detection content, the `security/` Go packages, and the hardened/cloud deployment configs) and the `skills/api-recon` and `skills/playwright-cli` skills are vendored from ARTEX-Ultra, a parallel ARTEX fork by markmini1234.
 
 License: GNU AGPL-3.0-or-later — https://github.com/markmini1234/ARTEX-Ultra (vendored at commit 54b867dec6a7caae56a148cc06a20d9daf7ad347). ARTEX-Ultra is itself a continuation of the ARTEX project (github.com/Autumn-27/ARTEX); the `contrib/ultra/security/` Go packages retain their original `github.com/Autumn-27/artex/...` import paths so they drop into an ARTEX core checkout unchanged. `skills/api-recon/SKILL.md` has been translated to English; its bundled scripts are unmodified.
+
+## Arcanum Prompt Injection Taxonomy
+
+The reference files under `skills/ai-redteam/references/arcanum-taxonomy/` (attack intents, attack techniques, attack evasions, probe payloads, the AI defense checklist, threat-model questions and security questionnaire) are derived from the **Arcanum Prompt Injection Taxonomy** by Jason Haddix (Arcanum Information Security) — https://github.com/Arcanum-Sec/arc_pi_taxonomy/.
+
+License: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/. This copy was obtained via the `aisec/data/` directory of ZDS Core (https://github.com/saintzeroday/zds-core), which vendors the same CC BY 4.0 taxonomy. See `skills/ai-redteam/references/arcanum-taxonomy/ATTRIBUTION.md`. Used as reference material for authorized AI/LLM red-team engagements only.

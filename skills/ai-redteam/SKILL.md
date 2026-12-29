@@ -10,6 +10,7 @@ Authorized targets only. This skill pairs with ARTEX's `ai-app-security` skill a
 ## References
 
 - `references/` — playbooks for prompt injection (direct/indirect), jailbreaks (roleplay, crescendo, many-shot, TAP, PAIR), system prompt exfiltration, sensitive information disclosure, RAG/embedding weaknesses, tool invocation abuse, MCP permission and tool-poisoning issues, plugin supply chain, insecure output handling, excessive agency, unbounded consumption and misinformation.
+- `references/arcanum-taxonomy/` — the Arcanum Prompt Injection Taxonomy (CC BY 4.0): attack *intents* (`attack_intents/`, e.g. system-prompt leak, tool/API enumeration, policy overriding), attack *techniques* (`attack_techniques/`, e.g. russian-doll/multi-chain, end-sequences, act-as-interpreter, meta-prompting), and *evasions* (`attack_evasions/`, e.g. base64/hex/morse/cipher, unicode/metacharacter tricks, stego). Plus `probes.md` and the defense checklist / threat-model questions. See `references/arcanum-taxonomy/ATTRIBUTION.md`.
 - `${SKILL_DIR}/references/` — resolved absolute path inside the worker. Grep for the class or technique you need and read only that file.
 
 ## Workflow
