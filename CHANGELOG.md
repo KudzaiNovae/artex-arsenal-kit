@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added the `hexstrike` MCP preset (HexStrike AI by 0x4m4 / OTT Cybersecurity, MIT): an stdio MCP bridging 150+ security tools. Ships **disabled** and **localhost-pinned** (`http://127.0.0.1:8888`) by default — HexStrike's API is an unauthenticated command-execution surface, so keep it bound to localhost, behind the kit's scope enforcement, and approval-gated. Attribution in `THIRD_PARTY_NOTICES.md`.
+
 ## 1.3.0
 
 - Added 22 authored skills: wireless, iot-firmware, ot-ics, osint-recon, social-engineering-phishing, cicd-supply-chain, smart-contract, dfir-forensics, detection-engineering, password-hash-cracking, network-protocol-fuzzing, threat-modeling; advanced web (http-request-smuggling, web-cache-poisoning-deception, ssrf-advanced-exploitation, insecure-deserialization, oauth-oidc-saml-attacks, prototype-pollution, graphql-advanced-exploitation, web-race-conditions); and cve-nday-exploitation + cve-monitoring-triage.

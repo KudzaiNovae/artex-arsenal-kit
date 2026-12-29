@@ -25,7 +25,7 @@ class KitValidationTests(unittest.TestCase):
         m = kit.load_manifest()
         self.assertEqual(len(m["skills"]), 53)
         self.assertEqual(len(m["custom_tools"]), 33)
-        self.assertEqual(len(m["mcps"]), 10)
+        self.assertEqual(len(m["mcps"]), 11)
         self.assertEqual(len(m["intercept_rules"]), 6)
         self.assertEqual(len(m["env_profiles"]), 5)
 
